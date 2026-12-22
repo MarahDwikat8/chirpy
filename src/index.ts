@@ -7,6 +7,9 @@ import { handlerChirpsValidate } from "./api/validate_chirp.js";
 const app :Express = express();
 const PORT = 8080;
 
+app.use(express.json());
+
+
 app.use(middlewareLogResponse);
 
 app.use("/app",middlewareMetricsInc,express.static("./src/app"));

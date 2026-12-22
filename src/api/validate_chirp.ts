@@ -1,37 +1,44 @@
+
 import type { Request, Response } from "express";
 
+export const handlerChirpsValidate = async (req: Request, res: Response) => {
+  type parameters = {
+    body: string;
+  };
 
+  const params: parameters = req.body;
 
-export const handlerChirpsValidate =(req:Request,res:Response)=> {
- let body ="";
-
- req.on("data",(chunk)=>{
-    body+=chunk;
- })
-
- req.on("end",()=>{
-    let params;
-   try {
-    params=JSON.parse(body);
-    
-   } catch (error) {
-    respondWithError(res, 400, "Invalid JSON");
+  if (typeof params?.body !== "string") {
+    respondWithError(res, 400, "Invalid request body");
     return;
-   }
+  }
 
-   if(typeof params?.body !== "string"){
-    respondWithError(res,400,"Invalid request body");
+  if (params.body.length > 140) {
+    respondWithError(res, 400, "Chirp is too long");
     return;
-   }
-    if(params?.body.length >140 ){
-    respondWithError(res,400,"Chirp is too long");
-    return;
+  }
+
+  const badWords = ["kerfuffle", "sharbert", "fornax"];
+  const bodySplit=params.body.split(" ");
+  const finalBody= bodySplit.map((item)=>{
+    const bool=badWords.includes(item.toLowerCase())
+    if(bool){
+        return "****";
     }
-    respondWithJSON(res,200,{valid: true})
+    return item;
+  })
+ const finalString= finalBody.join(" ");
 
- })
+ const resObject = {
+    cleanedBody: finalString
+ }
 
-}
+  respondWithJSON(res,200, resObject)
+  
+
+//   respondWithJSON(res, 200, { valid: true });
+};
+
 function respondWithError(res: Response, code: number, message: string) {
   respondWithJSON(res, code, { error: message });
 }
