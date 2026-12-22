@@ -1,5 +1,6 @@
 import {type Request,type Response,type NextFunction} from "express"
 import { config } from "../config.js";
+import { BadRequestError, ForbiddenError, NotFoundErro, UnauthorizedError } from "./errors.js";
 
 export function middlewareLogResponse (req: Request,res:Response,next:NextFunction){
 
@@ -33,8 +34,26 @@ export function middlewareError(
   res: Response,
   __: NextFunction,
 ) {
-console.log(err.message);
-res.status(500).json({
-error: "Something went wrong on our end",
-})
+  let statusCode = 500;
+  let message = "Something went wrong on our end";
+
+
+if (err instanceof BadRequestError) {
+    res.status(400).json({ error: err.message });
+  } 
+  else if(err instanceof UnauthorizedError){
+    res.status(401).json({ error: "Something went wrong on our end" });
+  }
+  else if(err instanceof ForbiddenError){
+    res.status(403).json({ error: "Something went wrong on our end" });
+  }
+  else if(err instanceof NotFoundErro){
+    res.status(404).json({ error: "Something went wrong on our end" });
+  }
+    if (statusCode >= 500) {
+    console.log(err.message);
+  }
+  res.status(statusCode).json({error:message});
 }
+
+

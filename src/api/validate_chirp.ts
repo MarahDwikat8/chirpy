@@ -1,5 +1,6 @@
 
 import type { Request, Response } from "express";
+import { BadRequestError } from "./errors.js";
 
 export const handlerChirpsValidate = async (req: Request, res: Response) => {
   type parameters = {
@@ -14,7 +15,7 @@ export const handlerChirpsValidate = async (req: Request, res: Response) => {
   }
 
   if (params.body.length > 140) {
-     throw new Error("Chirp is too long");
+     throw new BadRequestError("Chirp is too long. Max length is 140");
   }
 
   const badWords = ["kerfuffle", "sharbert", "fornax"];
