@@ -15,7 +15,8 @@ app.get("/api/healthz", handlerReadiness);
 app.get("/admin/metrics", handlerMetrics);
 
 // app.get("/api/reset", handlerReset);
-app.get("/admin/reset", handlerReset);
+// app.get("/admin/reset", handlerReset);
+app.post("/admin/reset", handlerReset);
 
 app.listen(PORT, (error) => {
   if (error) {
