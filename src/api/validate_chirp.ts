@@ -14,8 +14,7 @@ export const handlerChirpsValidate = async (req: Request, res: Response) => {
   }
 
   if (params.body.length > 140) {
-    respondWithError(res, 400, "Chirp is too long");
-    return;
+     throw new Error("Chirp is too long");
   }
 
   const badWords = ["kerfuffle", "sharbert", "fornax"];
