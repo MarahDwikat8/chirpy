@@ -3,6 +3,7 @@ import {handlerReadiness} from "./api/readiness.js"
 import{middlewareLogResponse,middlewareMetricsInc} from"./api/middleware.js"
 import{handlerMetrics} from "./api/metrics.js"
 import { handlerReset } from "./api/reset.js";
+import { handlerChirpsValidate } from "./api/validate_chirp.js";
 const app :Express = express();
 const PORT = 8080;
 
@@ -17,6 +18,7 @@ app.get("/admin/metrics", handlerMetrics);
 // app.get("/api/reset", handlerReset);
 // app.get("/admin/reset", handlerReset);
 app.post("/admin/reset", handlerReset);
+app.post("/api/validate_chirp",handlerChirpsValidate);
 
 app.listen(PORT, (error) => {
   if (error) {
