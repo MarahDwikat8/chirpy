@@ -1,8 +1,7 @@
 import type { Request, Response } from "express";
 
-import { createChirp } from "../db/queries/chirps.js";
 import { BadRequestError } from "./errors.js";
-
+import { createChirp, getChirps } from "../db/queries/chirps.js";
 
 export async function handlerChirpsCreate(req: Request, res: Response) {
   type parameters = {
@@ -19,19 +18,23 @@ export async function handlerChirpsCreate(req: Request, res: Response) {
     res.status(201).json(chirp);
 
 }
+export async function handlerChirpsRetrieve(req:Request,res:Response){
+const chirps = await getChirps();
+    res.status(200).json(chirps);
 
+}
 
 function validateChirp(body: string) {
  const maxChirpLength = 140;
   if (body.length > maxChirpLength) {
     throw new BadRequestError(
       `Chirp is too long. Max length is ${maxChirpLength}`,
-    );
+   
+ );
   }
 
   return getCleanedBody(body);
   }
-
 
 function getCleanedBody(body: string) {
 const badWords = ["kerfuffle", "sharbert", "fornax"];
