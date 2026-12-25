@@ -3,8 +3,8 @@ import {handlerReadiness} from "./api/readiness.js"
 import{middlewareError, middlewareLogResponse,middlewareMetricsInc} from"./api/middleware.js"
 import{handlerMetrics} from "./api/metrics.js"
 import { handlerReset } from "./api/reset.js";
-import { handlerChirpsValidate } from "./api/validate_chirp.js";
-
+// import { handlerChirpsValidate } from "./api/validate_chirp.js";
+import { handlerChirpsCreate } from "./api/chirps.js";
 import postgres from "postgres";
 import { migrate } from "drizzle-orm/postgres-js/migrator";
 import { drizzle } from "drizzle-orm/postgres-js";
@@ -27,7 +27,8 @@ app.get("/admin/metrics", handlerMetrics);
 // app.get("/api/reset", handlerReset);
 // app.get("/admin/reset", handlerReset);
 app.post("/admin/reset", handlerReset);
-app.post("/api/validate_chirp",handlerChirpsValidate);
+// app.post("/api/validate_chirp",handlerChirpsValidate);
+app.post("/api/chirps", handlerChirpsCreate);
 app.post("/api/users", handlerUsersCreate);
 
 app.use(middlewareError);
