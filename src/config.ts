@@ -1,21 +1,41 @@
+import type { MigrationConfig } from "drizzle-orm/migrator";
+
 process.loadEnvFile();
-function envOrThrow(key:string){
-  const value=process.env[key];
-   if (!value) {
+
+function envOrThrow(key: string) {
+  const value = process.env[key];
+  if (!value) {
     throw new Error(`Environment variable ${key} is not set`);
   }
   return value;
-
 }
-
 
 type APIConfig = {
   fileServerHits: number;
-  dbURL:string;
+  port: number;
 };
 
-export const config :APIConfig= {
-    fileServerHits:0,
-    dbURL:envOrThrow("DB_URL"),
+type DBConfig = {
+  url: string;
+  migrationConfig: MigrationConfig;
+};
 
-}
+type Config = {
+  api: APIConfig;
+  db: DBConfig;
+};
+
+const migrationConfig: MigrationConfig = {
+  migrationsFolder: "./src/db/migrations",
+};
+
+export const config: Config = {
+  api: {
+    fileServerHits: 0,
+    port: Number(envOrThrow("PORT")),
+  },
+  db: {
+    url: envOrThrow("DB_URL"),
+    migrationConfig: migrationConfig,
+  },
+};
