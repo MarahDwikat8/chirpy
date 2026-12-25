@@ -8,7 +8,7 @@ import { handlerChirpsValidate } from "./api/validate_chirp.js";
 import postgres from "postgres";
 import { migrate } from "drizzle-orm/postgres-js/migrator";
 import { drizzle } from "drizzle-orm/postgres-js";
-
+import { handlerUsersCreate } from "./api/users.js";
 import { config } from "./config.js";
 const migrationClient = postgres(config.db.url, { max: 1 });
 await migrate(drizzle(migrationClient), config.db.migrationConfig);
@@ -28,6 +28,7 @@ app.get("/admin/metrics", handlerMetrics);
 // app.get("/admin/reset", handlerReset);
 app.post("/admin/reset", handlerReset);
 app.post("/api/validate_chirp",handlerChirpsValidate);
+app.post("/api/users", handlerUsersCreate);
 
 app.use(middlewareError);
 app.listen(config.api.port, (error) => {
