@@ -1,7 +1,12 @@
 import { describe, it, expect, beforeAll } from "vitest";
-
-import { checkPasswordHash, hashPassword, makeJWT, validateJWT } from "./auth.js";
-import { UnauthorizedError } from "./api/errors.js";
+import {
+  checkPasswordHash,
+  extractBearerToken,
+  hashPassword,
+  makeJWT,
+  validateJWT,
+} from "./auth.js";
+import { BadRequestError, UnauthorizedError } from "./api/errors.js";
 
 describe("Password Hashing", () => {
   const password1 = "correctPassword123!";
@@ -65,5 +70,36 @@ describe("JWT", () => {
   it("should throw an error for an expired token", () => {
     const expiredToken = makeJWT(userID, -1, secret);
     expect(() => validateJWT(expiredToken, secret)).toThrow(UnauthorizedError);
+  });
+});
+
+describe("extractBearerToken", () => {
+  it("should return the token from a valid header", () => {
+    expect(extractBearerToken("Bearer abc.def.ghi")).toBe("abc.def.ghi");
+  });
+
+  it("should ignore extra spaces around the token", () => {
+    expect(extractBearerToken("  Bearer    abc.def.ghi  ")).toBe("abc.def.ghi");
+  });
+
+  it("should throw when the header is missing", () => {
+    expect(() => extractBearerToken(undefined)).toThrow(BadRequestError);
+  });
+
+  it("should throw when the header is empty", () => {
+    expect(() => extractBearerToken("")).toThrow(BadRequestError);
+  });
+
+  it("should throw when the scheme is not Bearer", () => {
+    expect(() => extractBearerToken("Basic abc.def.ghi")).toThrow(BadRequestError);
+  });
+
+  it("should throw when the token is missing", () => {
+    expect(() => extractBearerToken("Bearer")).toThrow(BadRequestError);
+    expect(() => extractBearerToken("Bearer    ")).toThrow(BadRequestError);
+  });
+
+  it("should throw when there is more than one token", () => {
+    expect(() => extractBearerToken("Bearer abc def")).toThrow(BadRequestError);
   });
 });
