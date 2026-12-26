@@ -2,6 +2,7 @@ import argon2 from "argon2";
 import jwt from "jsonwebtoken"
 import type {JwtPayload} from "jsonwebtoken";
 import { BadRequestError, UnauthorizedError } from "./api/errors.js";
+import type { Request } from "express";
 
 const TOKEN_ISSUER ="chirpy";
 type payload = Pick<JwtPayload, "iss" | "sub" | "iat" | "exp">;
@@ -68,4 +69,17 @@ export function extractBearerToken(authorization: string | undefined): string {
   }
 
   return token;
+}
+
+export function getBearerToken(req: Request): string {
+  const authHeader = req.get("Authorization");
+  if (!authHeader) {
+    throw new UnauthorizedError("Missing authorization header");
+  }
+
+  try {
+    return extractBearerToken(authHeader);
+  } catch {
+    throw new UnauthorizedError("Malformed authorization header");
+  }
 }
