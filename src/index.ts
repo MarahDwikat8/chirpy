@@ -8,6 +8,7 @@ import { handlerReadiness } from "./api/readiness.js";
 import { handlerMetrics } from "./api/metrics.js";
 import { handlerReset } from "./api/reset.js";
 import { handlerUsersCreate } from "./api/users.js";
+import { handlerLogin } from "./api/login.js";
 import {
   handlerChirpsCreate,
   handlerChirpsGet,
@@ -38,6 +39,8 @@ app.get("/api/chirps/:chirpId", handlerChirpsGet);
 
 app.get("/admin/metrics", handlerMetrics);
 app.post("/admin/reset", handlerReset);
+app.post("/api/users", handlerUsersCreate);
+app.post("/api/login", handlerLogin);
 
 app.use(middlewareError);
 

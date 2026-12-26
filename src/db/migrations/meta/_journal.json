@@ -15,6 +15,13 @@
       "when": 1798160754789,
       "tag": "0001_broad_blade",
       "breakpoints": true
+    },
+    {
+      "idx": 2,
+      "version": "7",
+      "when": 1798245259402,
+      "tag": "0002_boring_wind_dancer",
+      "breakpoints": true
     }
   ]
 }
