@@ -1,10 +1,11 @@
 import argon2 from "argon2";
 import jwt from "jsonwebtoken"
-import type {JwtPayload} from "jsonwebtoken";
+import type { JwtPayload } from "jsonwebtoken";
 import { BadRequestError, UnauthorizedError } from "./api/errors.js";
 import type { Request } from "express";
+import crypto from "node:crypto";
 
-const TOKEN_ISSUER ="chirpy";
+const TOKEN_ISSUER = "chirpy";
 type payload = Pick<JwtPayload, "iss" | "sub" | "iat" | "exp">;
 
 export async function hashPassword(password: string): Promise<string> {
@@ -38,21 +39,21 @@ export function makeJWT(userID: string, expiresIn: number, secret: string): stri
   return token;
 }
 
-export function validateJWT(tokenString:string,secret:string):string{
-let decoded :payload;
-try {
-    decoded= jwt.verify(tokenString,secret) as JwtPayload;
+export function validateJWT(tokenString: string, secret: string): string {
+  let decoded: payload;
+  try {
+    decoded = jwt.verify(tokenString, secret) as JwtPayload;
 
-} catch (e) {
-    throw new UnauthorizedError("Invalid token"); 
-}
-if(decoded.iss!==TOKEN_ISSUER){
-        throw new UnauthorizedError("Invalid issuer");
-}
- if (!decoded.sub) {
+  } catch (e) {
+    throw new UnauthorizedError("Invalid token");
+  }
+  if (decoded.iss !== TOKEN_ISSUER) {
+    throw new UnauthorizedError("Invalid issuer");
+  }
+  if (!decoded.sub) {
     throw new UnauthorizedError("No user ID in token");
   }
-    return decoded.sub;
+  return decoded.sub;
 
 }
 
@@ -82,4 +83,9 @@ export function getBearerToken(req: Request): string {
   } catch {
     throw new UnauthorizedError("Malformed authorization header");
   }
+}
+
+
+export function makeRefreshToken(): string {
+  return crypto.randomBytes(32).toString("hex");
 }
