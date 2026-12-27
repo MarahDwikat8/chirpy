@@ -1,7 +1,33 @@
+import { and, eq, gt, isNull } from "drizzle-orm";
+
 import { db } from "../index.js";
-import { NewRefreshToken, refreshTokens } from "../schema.js";
+import { NewRefreshToken, refreshTokens, users } from "../schema.js";
 
 export async function saveRefreshToken(token: NewRefreshToken) {
     const [result] = await db.insert(refreshTokens).values(token).returning();
+    return result;
+}
+
+export async function userForRefreshToken(token: string) {
+    const [result] = await db
+        .select({ user: users })
+        .from(refreshTokens)
+        .innerJoin(users, eq(refreshTokens.userId, users.id))
+        .where(
+            and(
+                eq(refreshTokens.token, token),
+                isNull(refreshTokens.revokedAt),
+                gt(refreshTokens.expiresAt, new Date()),
+            ),
+        );
+    return result;
+}
+
+export async function revokeRefreshToken(token: string) {
+    const [result] = await db
+        .update(refreshTokens)
+        .set({ revokedAt: new Date() })
+        .where(eq(refreshTokens.token, token))
+        .returning();
     return result;
 }
