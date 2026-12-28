@@ -11,6 +11,7 @@ import { handlerUsersCreate, handlerUsersUpdate } from "./api/users.js";
 import { handlerLogin } from "./api/login.js";
 import {
   handlerChirpsCreate,
+  handlerChirpsDelete,
   handlerChirpsGet,
   handlerChirpsRetrieve,
 } from "./api/chirps.js";
@@ -36,6 +37,7 @@ app.post("/api/users", handlerUsersCreate);
 app.post("/api/chirps", handlerChirpsCreate);
 app.get("/api/chirps", handlerChirpsRetrieve);
 app.get("/api/chirps/:chirpId", handlerChirpsGet);
+app.delete("/api/chirps/:chirpId", handlerChirpsDelete);
 
 app.get("/admin/metrics", handlerMetrics);
 app.post("/admin/reset", handlerReset);

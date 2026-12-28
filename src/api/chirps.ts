@@ -1,7 +1,7 @@
 import type { Request, Response } from "express";
 
-import { createChirp, getChirp, getChirps } from "../db/queries/chirps.js";
-import { BadRequestError, NotFoundError } from "./errors.js";
+import { createChirp, getChirp, getChirps, deleteChirp } from "../db/queries/chirps.js";
+import { BadRequestError, NotFoundError, ForbiddenError } from "./errors.js";
 import { getBearerToken, validateJWT } from "../auth.js";
 import { config } from "../config.js";
 
@@ -40,6 +40,28 @@ export async function handlerChirpsGet(req: Request, res: Response) {
 
   res.status(200).json(chirp);
 }
+export async function handlerChirpsDelete(req: Request, res: Response) {
+  const token = getBearerToken(req);
+  const userId = validateJWT(token, config.jwt.secret);
+
+  const chirpId = req.params.chirpId as string;
+
+  const chirp = await getChirp(chirpId);
+  if (!chirp) {
+    throw new NotFoundError(`Chirp with chirpId: ${chirpId} not found`);
+  }
+
+  if (chirp.userId !== userId) {
+    throw new ForbiddenError("You can't delete this chirp");
+  }
+
+  await deleteChirp(chirpId);
+  res.status(204).send();
+}
+
+
+
+
 
 function validateChirp(body: string) {
   const maxChirpLength = 140;
