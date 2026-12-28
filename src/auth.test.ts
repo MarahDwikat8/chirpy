@@ -1,7 +1,9 @@
 import { describe, it, expect, beforeAll } from "vitest";
+import type { Request } from "express";
 import {
   checkPasswordHash,
   extractBearerToken,
+  getAPIKey,
   hashPassword,
   makeJWT,
   validateJWT,
@@ -101,5 +103,33 @@ describe("extractBearerToken", () => {
 
   it("should throw when there is more than one token", () => {
     expect(() => extractBearerToken("Bearer abc def")).toThrow(BadRequestError);
+  });
+});
+
+describe("getAPIKey", () => {
+  function fakeRequest(header?: string): Request {
+    return {
+      get: (name: string) => (name === "Authorization" ? header : undefined),
+    } as Request;
+  }
+
+  it("should return the key from a valid header", () => {
+    expect(getAPIKey(fakeRequest("ApiKey abc123"))).toBe("abc123");
+  });
+
+  it("should ignore extra spaces", () => {
+    expect(getAPIKey(fakeRequest("  ApiKey    abc123  "))).toBe("abc123");
+  });
+
+  it("should throw when the header is missing", () => {
+    expect(() => getAPIKey(fakeRequest())).toThrow(UnauthorizedError);
+  });
+
+  it("should throw when the scheme is Bearer", () => {
+    expect(() => getAPIKey(fakeRequest("Bearer abc123"))).toThrow(UnauthorizedError);
+  });
+
+  it("should throw when the key is missing", () => {
+    expect(() => getAPIKey(fakeRequest("ApiKey"))).toThrow(UnauthorizedError);
   });
 });
