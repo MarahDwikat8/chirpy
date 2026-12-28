@@ -89,6 +89,8 @@ export function getBearerToken(req: Request): string {
 export function makeRefreshToken(): string {
   return crypto.randomBytes(32).toString("hex");
 }
+
+
 export function getAPIKey(req: Request): string {
   const authHeader = req.get("Authorization");
   if (!authHeader) {

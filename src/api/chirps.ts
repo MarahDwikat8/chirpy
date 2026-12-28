@@ -24,12 +24,16 @@ export async function handlerChirpsCreate(req: Request, res: Response) {
 
   res.status(201).json(chirp);
 }
+export async function handlerChirpsRetrieve(req: Request, res: Response) {
+  let authorId = "";
+  const authorIdQuery = req.query.authorId;
+  if (typeof authorIdQuery === "string") {
+    authorId = authorIdQuery;
+  }
 
-export async function handlerChirpsRetrieve(_: Request, res: Response) {
-  const chirps = await getChirps();
+  const chirps = await getChirps(authorId);
   res.status(200).json(chirps);
 }
-
 export async function handlerChirpsGet(req: Request, res: Response) {
   const chirpId = req.params.chirpId as string;
 
