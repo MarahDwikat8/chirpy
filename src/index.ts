@@ -9,12 +9,14 @@ import { handlerMetrics } from "./api/metrics.js";
 import { handlerReset } from "./api/reset.js";
 import { handlerUsersCreate, handlerUsersUpdate } from "./api/users.js";
 import { handlerLogin } from "./api/login.js";
+import { handlerWebhook } from "./api/webhooks.js";
 import {
   handlerChirpsCreate,
   handlerChirpsDelete,
   handlerChirpsGet,
   handlerChirpsRetrieve,
 } from "./api/chirps.js";
+
 import {
   middlewareError,
   middlewareLogResponse,
@@ -47,7 +49,7 @@ app.post("/api/login", handlerLogin);
 
 app.post("/api/refresh", handlerRefresh);
 app.post("/api/revoke", handlerRevoke);
-
+app.post("/api/polka/webhooks", handlerWebhook);
 app.use(middlewareError);
 
 app.listen(config.api.port, (error) => {
